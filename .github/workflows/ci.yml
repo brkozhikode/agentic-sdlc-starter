@@ -15,26 +15,34 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  standards:
+    uses: brkozhikode/engineering-standards/.github/workflows/standards.yml@v0.1.0
+    permissions:
+      contents: read
   backend:
-    uses: ./.github/workflows/reusable-backend.yml
+    uses: brkozhikode/engineering-standards/.github/workflows/backend.yml@v0.1.0
+    permissions:
+      contents: read
+      packages: read
   frontend:
-    uses: ./.github/workflows/reusable-frontend.yml
-
-  migrations:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - run: scripts/check-migrations.sh "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+    uses: brkozhikode/engineering-standards/.github/workflows/frontend.yml@v0.1.0
+    permissions:
+      contents: read
+      packages: read
+  database:
+    uses: brkozhikode/engineering-standards/.github/workflows/database.yml@v0.1.0
+    permissions:
+      contents: read
+      packages: read
+  security:
+    uses: brkozhikode/engineering-standards/.github/workflows/security.yml@v0.1.0
+    permissions:
+      contents: read
+      security-events: write
 
   ci-gate:
     if: always()
-    needs: [backend, frontend, migrations]
+    needs: [standards, backend, frontend, database, security]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
