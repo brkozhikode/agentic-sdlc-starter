@@ -1,7 +1,11 @@
 # Engineering standards
 
 Each rule says how it is enforced. "Review" means that no tool can check it, so a person must.
-These rules are examples to start from. Replace them with your organisation's own.
+
+This file is maintained in
+[engineering-standards](https://github.com/brkozhikode/engineering-standards). Change it there, not in
+a team repository. The reasons behind the larger choices are in the
+[decision records](https://github.com/brkozhikode/engineering-standards/tree/main/docs/adr).
 
 | ID | Rule | Why | Enforced by |
 |---|---|---|---|
@@ -32,5 +36,11 @@ These rules are examples to start from. Replace them with your organisation's ow
 
 ## Exceptions
 
-Raise a PR that adds an ADR with the rule ID, the reason, an owner and an expiry date.
-An architect approves it through CODEOWNERS.
+Raise a PR in your own repository that adds an ADR to `docs/adr/` with the rule ID, the reason, an
+owner and an expiry date. A code owner of the standards approves it. When the date passes, fix the
+code or renew the exception.
+
+## Changing a rule
+
+Raise a PR in `engineering-standards`. A rule keeps its ID for life: a retired ID is never reused,
+because code comments, ADRs and review findings refer to it.

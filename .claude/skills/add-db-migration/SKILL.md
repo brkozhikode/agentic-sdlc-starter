@@ -5,8 +5,9 @@ description: Change the relational schema safely with Flyway on Postgres, Oracle
 
 # Add a database migration
 
-1. Find the highest version in `backend/src/main/resources/db/migration/`. Use the next number.
-2. Create the same file name in all three folders: `V002__add_payment_reference.sql`.
+1. Find the highest version in `src/main/resources/db/migration/`. Use the next number.
+2. Create the same file name in the folder of every engine that the service supports, for example
+   `V002__add_payment_reference.sql`.
 3. Never edit a migration that is already on `main`.
 4. Use the matching types:
 
@@ -23,7 +24,8 @@ description: Change the relational schema safely with Flyway on Postgres, Oracle
    the old structure in a later release, once nothing reads it.
 7. For a large table, state the expected row count, lock and duration in the PR. Oracle and SQL
    Server need different options for online index builds. Ask the DBA rather than guessing.
-8. Extend the repository contract test, then run `scripts/check-migrations.sh` and `mvn verify`.
+8. Extend the repository contract test, then run `mvn verify`. It does not check DB-01 or DB-03, so
+   also run `scripts/check-migrations.sh`. If the repository does not have it, say so in the PR.
 
 The default build tests Postgres. To test the others locally:
 

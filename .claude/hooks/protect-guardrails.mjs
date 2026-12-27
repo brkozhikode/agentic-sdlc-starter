@@ -1,15 +1,16 @@
-// Stops the agent from editing the checks that judge its own work.
-// This is quick local feedback. CODEOWNERS and the ruleset are the real control.
+// Stops Claude Code from editing the checks that judge its own work, and released migrations.
+// This is quick local feedback. The drift check, CODEOWNERS and review are the real control.
 import { existsSync } from 'node:fs';
 
 const PROTECTED = [
   /(^|\/)\.github\//,
-  /(^|\/)\.claude\/(settings\.json|hooks\/|agents\/)/,
+  /(^|\/)\.claude\/(settings\.json$|hooks\/|agents\/|skills\/(add-db-migration|add-react-feature|add-rest-endpoint|review-changes)\/)/,
+  /(^|\/)\.devin\/agents\//,
   /(^|\/)(AGENTS|CLAUDE)\.md$/,
   /(^|\/)docs\/standards\.md$/,
-  /(^|\/)ArchitectureTest\.java$/,
-  /(^|\/)frontend\/(eslint|stryker)\.config\.(js|json)$/,
-  /(^|\/)scripts\/check-migrations\.sh$/,
+  /(^|\/)\.mvn\//,
+  /(^|\/)archunit(\.properties|_ignore_patterns\.txt)$/,
+  /(^|\/)(eslint|stryker)\.config\.\w+$/,
 ];
 const MIGRATION = /(^|\/)db\/migration\/.+\.sql$/;
 

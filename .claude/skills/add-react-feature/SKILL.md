@@ -5,7 +5,8 @@ description: Add or change a user interface feature in the React frontend, with 
 
 # Add a React feature
 
-Copy the shape of `frontend/src/features/payments`.
+Paths are relative to the frontend folder. Copy the shape of the best existing feature in
+`src/features`. In a new repository, use the payments example in `agentic-sdlc-starter`.
 
 1. Create `src/features/<name>/` with an `index.ts` that exports only what `src/app` needs.
 2. Never import from another feature. Move code that two features share into `src/shared`.
@@ -17,4 +18,4 @@ Copy the shape of `frontend/src/features/payments`.
    `role="alert"` for errors.
 6. Write tests from the user's side: find elements by role or label, act with `user-event`, and
    stub only `fetch`. Do not test state or internals. Cover each state from step 4.
-7. Run `npm run format` and then `npm run verify` in `frontend/`.
+7. Run `npm run format` and then `npm run verify` in the frontend folder.
