@@ -1,0 +1,19 @@
+# Replace the @your-org teams. The last matching line wins.
+*                                                  @your-org/engineering
+
+# The guardrails. Without these lines, anyone could switch a check off.
+/.github/                                          @your-org/architecture
+/.claude/                                          @your-org/architecture
+/AGENTS.md                                         @your-org/architecture
+/CLAUDE.md                                         @your-org/architecture
+/docs/                                             @your-org/architecture
+/scripts/                                          @your-org/architecture
+/backend/pom.xml                                   @your-org/architecture
+/backend/src/test/**/ArchitectureTest.java         @your-org/architecture
+/frontend/eslint.config.js                         @your-org/architecture
+/frontend/package.json                             @your-org/architecture
+/frontend/stryker.config.json                      @your-org/architecture
+/frontend/tsconfig.json                            @your-org/architecture
+/frontend/vite.config.ts                           @your-org/architecture
+
+/backend/src/main/resources/db/migration/          @your-org/dba

@@ -1,0 +1,45 @@
+# Make "ci-gate" the one required check. It fails if any job below fails or is skipped.
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    uses: ./.github/workflows/reusable-backend.yml
+  frontend:
+    uses: ./.github/workflows/reusable-frontend.yml
+
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: scripts/check-migrations.sh "$BASE"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+
+  ci-gate:
+    if: always()
+    needs: [backend, frontend, migrations]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "$RESULTS"
+          [[ "$(jq -r 'all(.[]; .result == "success")' <<< "$RESULTS")" == "true" ]]
+        env:
+          RESULTS: ${{ toJSON(needs) }}

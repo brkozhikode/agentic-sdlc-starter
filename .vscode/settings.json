@@ -1,0 +1,11 @@
+{
+  "chat.useAgentsMdFile": true,
+  "editor.formatOnSave": true,
+  "[java]": { "editor.formatOnSave": false },
+  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+  "eslint.workingDirectories": ["frontend"],
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "files.eol": "\n"
+}

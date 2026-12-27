@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: payments
+  datasource:
+    # Set by the platform. There are deliberately no defaults here.
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  flyway:
+    # Resolves to postgresql, oracle or sqlserver from the JDBC URL.
+    locations: classpath:db/migration/{vendor}
+  threads:
+    virtual:
+      enabled: true
+server:
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
