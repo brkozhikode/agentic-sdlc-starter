@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ApiError } from '../../shared/api/client';
 import { createPayment, type Payment } from './paymentsApi';
 
@@ -13,18 +13,32 @@ function field(data: FormData, name: string): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+/** Not crypto.randomUUID, which browsers offer only over HTTPS and on localhost. */
+function newKey(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 export function CreatePaymentForm() {
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' });
+  // The key of each payment that is not confirmed. A failed request may still have been stored, so
+  // a retry must reuse its key. Different details are a different payment and get their own key.
+  const unconfirmedKeys = useRef(new Map<string, string>());
 
   async function submit(data: FormData) {
     setOutcome({ kind: 'sending' });
+    const details = {
+      debtorAccount: field(data, 'debtorAccount'),
+      creditorAccount: field(data, 'creditorAccount'),
+      amount: field(data, 'amount'),
+      currency: field(data, 'currency'),
+    };
+    const fingerprint = JSON.stringify(details);
+    const key = unconfirmedKeys.current.get(fingerprint) ?? newKey();
+    unconfirmedKeys.current.set(fingerprint, key);
     try {
-      const payment = await createPayment({
-        debtorAccount: field(data, 'debtorAccount'),
-        creditorAccount: field(data, 'creditorAccount'),
-        amount: field(data, 'amount'),
-        currency: field(data, 'currency'),
-      });
+      const payment = await createPayment(details, key);
+      unconfirmedKeys.current.delete(fingerprint);
       setOutcome({ kind: 'created', payment });
     } catch (error) {
       const message =

@@ -19,6 +19,18 @@ it('sends JSON and returns the parsed body', async () => {
   });
 });
 
+it('adds the headers of the caller', async () => {
+  const fetchMock = respondWith(Response.json({}));
+
+  await request('/api/x', { method: 'POST', headers: { 'X-Test': '1' } });
+
+  expect(fetchMock.mock.calls[0]?.[1]?.headers).toEqual({
+    'X-Test': '1',
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  });
+});
+
 it('leaves the body out when there is none', async () => {
   const fetchMock = respondWith(Response.json({}));
 

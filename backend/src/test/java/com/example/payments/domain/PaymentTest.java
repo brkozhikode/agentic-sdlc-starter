@@ -43,7 +43,25 @@ class PaymentTest {
         .hasMessage("Debtor and creditor accounts must differ");
   }
 
+  @Test
+  void comparesTheInstructionAndNotTheIdentity() {
+    var payment = receive("DEBTOR01", "CREDITOR01");
+
+    assertThat(payment.hasSameInstruction(receive("DEBTOR01", "CREDITOR01"))).isTrue();
+    assertThat(payment.hasSameInstruction(receive("DEBTOR02", "CREDITOR01"))).isFalse();
+    assertThat(payment.hasSameInstruction(receive("DEBTOR01", "CREDITOR02"))).isFalse();
+    assertThat(payment.hasSameInstruction(receive(Money.of(BigDecimal.TEN, "EUR")))).isFalse();
+    assertThat(payment.hasSameInstruction(receive(Money.of(new BigDecimal("11"), "GBP"))))
+        .isFalse();
+    assertThat(payment.hasSameInstruction(receive(Money.of(new BigDecimal("10.00"), "GBP"))))
+        .isTrue();
+  }
+
   private static Payment receive(String debtor, String creditor) {
     return Payment.receive(UUID.randomUUID(), debtor, creditor, TEN_POUNDS, NOW);
+  }
+
+  private static Payment receive(Money money) {
+    return Payment.receive(UUID.randomUUID(), "DEBTOR01", "CREDITOR01", money, NOW);
   }
 }
