@@ -1,6 +1,6 @@
 # 0002. Idempotency keys in their own table, with one retry
 
-- Status: proposed
+- Status: accepted
 - Rules: ARCH-03, ARCH-05, DB-02, DB-03
 
 ## Context
