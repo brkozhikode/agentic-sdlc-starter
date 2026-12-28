@@ -23,7 +23,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@brkozhikode/eslint-config": "0.1.0",
+    "@brkozhikode/eslint-config": "0.1.1",
     "@stryker-mutator/core": "10.2.0",
     "@stryker-mutator/vitest-runner": "10.2.0",
     "@testing-library/jest-dom": "8.0.0",
