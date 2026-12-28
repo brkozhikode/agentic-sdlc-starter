@@ -46,5 +46,5 @@ Most of the agent files, `docs/standards.md` and part of `AGENTS.md` and `CODEOW
 ## Not included
 
 - Authentication. **The example API is open.** Add your identity provider before you deploy anything.
-- Protection against duplicate submissions. A real payment API needs idempotency keys.
+- Expiry of idempotency keys. They are kept for as long as their payments.
 - Contract tests, browser end-to-end tests, SonarQube and deployment workflows.

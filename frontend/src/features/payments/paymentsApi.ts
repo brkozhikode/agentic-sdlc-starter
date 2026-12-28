@@ -14,6 +14,11 @@ export interface Payment extends NewPayment {
   createdAt: string;
 }
 
-export async function createPayment(payment: NewPayment): Promise<Payment> {
-  return (await request('/api/v1/payments', { method: 'POST', body: payment })) as Payment;
+/** Send the same key again to retry a payment. The backend then stores it only once. */
+export async function createPayment(payment: NewPayment, idempotencyKey: string): Promise<Payment> {
+  return (await request('/api/v1/payments', {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey },
+    body: payment,
+  })) as Payment;
 }

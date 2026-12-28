@@ -11,10 +11,13 @@ export class ApiError extends Error {
 
 const FALLBACK = 'Something went wrong. Please try again.';
 
-export async function request(path: string, init: { method: string; body?: unknown }) {
+export async function request(
+  path: string,
+  init: { method: string; body?: unknown; headers?: Record<string, string> },
+) {
   const response = await fetch(path, {
     method: init.method,
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { ...init.headers, 'Content-Type': 'application/json', Accept: 'application/json' },
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
   });
   if (!response.ok) {

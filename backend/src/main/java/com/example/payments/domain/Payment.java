@@ -32,6 +32,13 @@ public record Payment(
     return new Payment(id, debtorAccount, creditorAccount, money, PaymentStatus.RECEIVED, now);
   }
 
+  /** True if both payments ask to move the same money between the same accounts. */
+  public boolean hasSameInstruction(Payment other) {
+    return debtorAccount.equals(other.debtorAccount)
+        && creditorAccount.equals(other.creditorAccount)
+        && money.equals(other.money);
+  }
+
   private static void requireAccount(String role, String account) {
     if (account == null || !ACCOUNT.matcher(account).matches()) {
       throw new InvalidPaymentException(role + " account is not valid");

@@ -10,13 +10,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.payments.application.PaymentService;
+import com.example.payments.domain.InvalidPaymentException;
 import com.example.payments.domain.Money;
 import com.example.payments.domain.Payment;
 import com.example.payments.domain.PaymentNotFoundException;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -40,10 +44,11 @@ class PaymentControllerTest {
 
   @Test
   void createsAPayment() throws Exception {
-    when(service.create("DEBTOR01", "CREDITOR01", PAYMENT.money())).thenReturn(PAYMENT);
+    when(service.create("key-1", "DEBTOR01", "CREDITOR01", PAYMENT.money())).thenReturn(PAYMENT);
 
     mvc.perform(
             post("/api/v1/payments")
+                .header("Idempotency-Key", "key-1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body("10.50", "GBP")))
         .andExpect(status().isCreated())
@@ -56,6 +61,7 @@ class PaymentControllerTest {
   void rejectsAMalformedRequest() throws Exception {
     mvc.perform(
             post("/api/v1/payments")
+                .header("Idempotency-Key", "key-1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body("-1", "GBP")))
         .andExpect(status().isBadRequest())
@@ -67,10 +73,53 @@ class PaymentControllerTest {
   void explainsABrokenBusinessRule() throws Exception {
     mvc.perform(
             post("/api/v1/payments")
+                .header("Idempotency-Key", "key-1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body("10.501", "GBP")))
         .andExpect(status().is(422))
         .andExpect(jsonPath("$.detail").value("GBP amounts allow at most 2 decimal places"));
+  }
+
+  @Test
+  void requiresAnIdempotencyKey() throws Exception {
+    mvc.perform(
+            post("/api/v1/payments")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body("10.50", "GBP")))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail").value("Required header 'Idempotency-Key' is not present."));
+    verifyNoInteractions(service);
+  }
+
+  @ParameterizedTest
+  @MethodSource
+  void rejectsAMalformedIdempotencyKey(String key) throws Exception {
+    mvc.perform(
+            post("/api/v1/payments")
+                .header("Idempotency-Key", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body("10.50", "GBP")))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail").value("Validation failure"));
+    verifyNoInteractions(service);
+  }
+
+  static Stream<String> rejectsAMalformedIdempotencyKey() {
+    return Stream.of("", "two words", "k".repeat(256));
+  }
+
+  @Test
+  void explainsAKeyThatWasUsedForADifferentPayment() throws Exception {
+    when(service.create(any(), any(), any(), any()))
+        .thenThrow(new InvalidPaymentException("Used for a different payment"));
+
+    mvc.perform(
+            post("/api/v1/payments")
+                .header("Idempotency-Key", "key-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body("10.50", "GBP")))
+        .andExpect(status().is(422))
+        .andExpect(jsonPath("$.detail").value("Used for a different payment"));
   }
 
   @Test
